@@ -62,7 +62,7 @@
       const cacheTtl=24*60*60*1000;
       let game=null,loading=false,cacheProblem="";
       const number=new Intl.NumberFormat("pl-PL");
-      const formatNumber=value=>number.format(Number(value)||0);
+      const formatNumber=value=>number.format(Number(value)||0);const formatOwners=value=>{const range=String(value||"").split("..").map(part=>Number(part.replaceAll(",","").trim()));if(range.length!==2||range.some(part=>!Number.isFinite(part)))return value||"brak danych";return formatNumber(range[0])+"–"+formatNumber(range[1]);};
       const formatHours=value=>`${new Intl.NumberFormat("pl-PL",{maximumFractionDigits:1}).format(Number(value)/60)} h`;
       const dateTime=value=>new Intl.DateTimeFormat("pl-PL",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
       function valid(data){return data&&Number(data.appid)===413150&&typeof data.name==="string"&&Number.isFinite(Number(data.positive))&&Number.isFinite(Number(data.negative))&&data.tags&&typeof data.tags==="object";}
@@ -71,7 +71,7 @@
       function readCache(){try{const raw=localStorage.getItem(cacheKey);if(!raw)return null;const item=JSON.parse(raw);if(!item||!Number.isFinite(item.savedAt)||!valid(item.data))throw new Error("zapis nie ma oczekiwanego formatu");return item;}catch(error){cacheProblem=`Nie można odczytać lokalnego cache (${error.message}); pobiorę dane ponownie.`;return null;}}
       function writeCache(item){try{localStorage.setItem(cacheKey,JSON.stringify(item));return "";}catch(error){return `Dane pobrano, ale nie udało się zapisać ich lokalnie (${error.message}).`;}}
       function price(value){const cents=Number(value);return Number.isFinite(cents)?`$${(cents/100).toFixed(2)}`:"brak danych";}
-      function renderMetrics(data){$("owners").textContent=data.owners||"brak danych";$("ccu").textContent=formatNumber(data.ccu);$("score").textContent=Number.isFinite(Number(data.userscore))?`${formatNumber(data.userscore)} / 100`:"brak danych";$("positive").textContent=formatNumber(data.positive);$("negative").textContent=formatNumber(data.negative);$("price").textContent=price(data.price);$("discount").textContent=`Zniżka w chwili odczytu: ${Number(data.discount)||0}%`;
+      function renderMetrics(data){$("owners").textContent=formatOwners(data.owners);$("ccu").textContent=formatNumber(data.ccu);$("score").textContent=Number.isFinite(Number(data.userscore))?`${formatNumber(data.userscore)} / 100`:"brak danych";$("positive").textContent=formatNumber(data.positive);$("negative").textContent=formatNumber(data.negative);$("price").textContent=price(data.price);$("discount").textContent=`Zniżka w chwili odczytu: ${Number(data.discount)||0}%`;
         const genres=String(data.genre||"").split(",").map(x=>x.trim()).filter(Boolean);const box=$("genres");box.replaceChildren();if(!genres.length){const span=document.createElement("span");span.className="hint";span.textContent="Brak danych o gatunkach.";box.append(span);}for(const genre of genres){const span=document.createElement("span");span.className="genre";span.textContent=genre;box.append(span);}}
       function renderChart(){if(!game)return;const mode=$("chartMode").value;let items=[],foot="";
         if(mode==="reviews"){items=[{label:"Pozytywne",value:Number(game.positive),kind:""},{label:"Negatywne",value:Number(game.negative),kind:"negative"}];foot=`Razem: ${formatNumber(Number(game.positive)+Number(game.negative))} recenzji w danych SteamSpy.`;}
