@@ -62,7 +62,7 @@
       const cacheTtl=24*60*60*1000;
       let game=null,loading=false,cacheProblem="";
       const number=new Intl.NumberFormat("pl-PL");
-      const formatNumber=value=>number.format(Number(value)||0);const formatOwners=value=>{const range=String(value||"").split("..").map(part=>Number(part.replaceAll(",","").trim()));if(range.length!==2||range.some(part=>!Number.isFinite(part)))return value||"brak danych";return formatNumber(range[0])+"–"+formatNumber(range[1]);};
+      const formatNumber=value=>number.format(Number(value)||0);const formatOwners=value=>{const range=String(value||"").split("..").map(part=>Number(part.replaceAll(",","").trim()));if(range.length!==2||range.some(part=>!Number.isFinite(part)))return value||"brak danych";if(range.every(part=>part>=1000000)){const millions=new Intl.NumberFormat("pl-PL",{maximumFractionDigits:1});return millions.format(range[0]/1000000)+"–"+millions.format(range[1]/1000000)+" mln";}return formatNumber(range[0])+"–"+formatNumber(range[1]);};
       const formatHours=value=>`${new Intl.NumberFormat("pl-PL",{maximumFractionDigits:1}).format(Number(value)/60)} h`;
       const dateTime=value=>new Intl.DateTimeFormat("pl-PL",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value));
       function valid(data){return data&&Number(data.appid)===413150&&typeof data.name==="string"&&Number.isFinite(Number(data.positive))&&Number.isFinite(Number(data.negative))&&data.tags&&typeof data.tags==="object";}
